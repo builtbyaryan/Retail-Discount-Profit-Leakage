@@ -16,6 +16,17 @@ While overall revenue reached **$2,294,599.38** with **$286,097.56** in net prof
 | **Healthy Margin Orders** | 5,857 orders (59%) |
 | **Low Margin Orders** | 2,157 orders (22%) |
 
+## Feature Engineering & EDA Methodology (`samplestore.ipynb`)
+Before building the Excel dashboard, the raw 9,994-row dataset was cleaned (dropping `postal_code` and removing 50 duplicate rows to retain **9,944 unique orders**) and enriched in Python:
+* **3 Custom Engineered Columns:**
+  * `profit_margin`: Order-level percentage profitability calculated as `(profit / sales) * 100`.
+  * `discount_slab`: Binned discount tiers using `pd.cut` into `No Discount` (0%), `Low` (0–20%), `Medium` (20–40%), and `High` (40–80%).
+  * `margin_category`: Categorized order health using `pd.cut` into `Loss` (<= 0%), `Low Margin` (0–20%), and `Healthy Margin` (> 20%).
+* **3 Multi-Dimensional EDA Summary Tables (`Pandas groupby`):**
+  1. **Discount Slab Breakdown:** Aggregated total sales, mean profit, and mean profit margin across the four discount slabs to pinpoint the 20% profitability cliff.
+  2. **Customer Segment Performance:** Evaluated sales, profit, and mean margin across `Consumer` ($1.16M sales, 11.11% margin), `Corporate` ($706.0K sales, 12.07% margin), and `Home Office` ($429.2K sales, 14.22% margin).
+  3. **State-Level Profit & Discount Impact:** Ranked all 49 states by net profit and average discount rate to isolate high-discount loss centers.
+
 ## Key Findings
 * **The 20% Discount Cliff:** Orders with no discount average **+33.96%** profit margin and low discounts (up to 20%) hold **+17.41%**, but margins flip negative to **-16.71%** in the Medium slab and collapse to **-108.76%** in the High discount slab.
 * **Discounts Erode Margin Without Lifting Volume:** Correlation analysis shows a **-0.86** relationship between `discount` and `profit_margin`, alongside a **-0.03** correlation with `sales`, confirming that steep discounts sacrifice margin without driving higher order revenue.
@@ -36,7 +47,7 @@ While overall revenue reached **$2,294,599.38** with **$286,097.56** in net prof
 3. **Reprice or Rationalize Loss-Leader SKUs:** Renegotiate supplier costs or adjust minimum order quantities on `Tables` and `Supplies` to stem recurring order leakage.
 
 ## Tech Stack & Repository Structure
-* **Python (`samplestore.ipynb`):** Data cleaning, duplicate removal, discount slab and margin tier feature engineering, and statistical visualizations using `pandas`, `matplotlib`, and `seaborn`.
+* **Python (`samplestore.ipynb`):** Data cleaning, duplicate removal, custom feature engineering (`profit_margin`, `discount_slab`, `margin_category`), `groupby` EDA tables, and statistical visualizations using `pandas`, `matplotlib`, and `seaborn`.
 * **Microsoft Excel (`clean_superstore.xlsx`):** Multi-tab architecture (`clean_superstore`, `pivot_analysis`, `dashboard`) featuring 6 Pivot Tables, calculated margin fields, dynamic KPI cards, and interactive Slicers (`Category`, `Region`, `Segment`).
 * **Datasets (`sample_superstore.csv`, `clean_superstore.csv`):** Raw (9,994 rows) and deduplicated (9,944 rows) retail order records.
 
